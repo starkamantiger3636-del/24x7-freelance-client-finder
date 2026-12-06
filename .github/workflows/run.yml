@@ -1,0 +1,21 @@
+name: 24x7 Unlimited Client Finder
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scanner.py
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+      - run: |
+          git config user.name "ClientBot"
+          git config user.email "bot@https://github.com"
+          git add seen.txt
+          git commit -m "update seen" || exit 0
+          git push
